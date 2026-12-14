@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Elevate Leads</title>
+<meta name="claude:search" content="Leadspanel för Elevate Studio i samma stil som studions admin: grön sidomeny, översikt med nyckeltal och en lista med svenska hantverksföretag och deras webbplatsbrister. Man filtrerar, söker, öppnar ett företag i ett brett fönster och kopierar listan som CSV. Liknar ett enkelt CRM eller en prospektlista.">
+<style>
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/HankenGrotesk-latin.woff2") format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/HankenGrotesk-latin-ext.woff2") format("woff2");unicode-range:U+0100-024F}
+:root{--g:#1d3b2a;--g2:#2c5a40;--cream:#fdfbf5;--bg:#f8faf6;--line:rgba(29,59,42,.14);--muted:#5f6b63;--tint:#e7efe9;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100vh;background:var(--bg);color:#16241b;font:15px/1.5 "Hanken Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--g)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px 16px;background:var(--g);color:var(--cream)}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 18px;font-size:17px;font-weight:700}
+.brand svg{width:28px;height:auto}
+.side small{display:block;padding:12px 12px 4px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:12px;background:none;color:rgba(253,251,245,.8);text-align:left;cursor:pointer;font-size:15px;text-decoration:none}
+.nav:hover{background:rgba(253,251,245,.1);color:#fff}
+.nav.is-on{background:var(--cream);color:var(--g);font-weight:600}
+.nav svg{width:18px;height:18px;flex:none}
+.nav__n{margin-left:auto;padding:1px 8px;border-radius:999px;background:rgba(253,251,245,.14);font-size:12px;font-style:normal}
+.nav.is-on .nav__n{background:var(--g);color:#fff}
+.side__foot{margin-top:auto;padding:14px 12px 0;border-top:1px solid rgba(253,251,245,.12);font-size:12px;opacity:.6}
+.top{display:none}
+main{padding:32px 40px 80px}
+.page-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.page-h h1{margin:0;font-size:34px;font-weight:600;letter-spacing:-.02em}
+.page-h p{margin:4px 0 0;color:var(--muted)}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border:1px solid var(--g);border-radius:20px;background:var(--g);color:#fff;font-weight:600;cursor:pointer}
+.btn--ghost{background:#fff;color:var(--g);border-color:var(--line)}
+.btn--ghost:hover{background:var(--tint)}
+.demo{margin-bottom:18px;padding:12px 16px;border-left:4px solid #c98a1b;border-radius:12px;background:#f7efdc;font-size:14px}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;z-index:40;width:270px;transform:translateX(-100%);transition:transform .25s}.shell.is-menu .side{transform:none;box-shadow:0 0 0 100vmax rgba(18,39,27,.4)}.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--g);color:var(--cream)}.top button{padding:6px;border:0;background:none;color:inherit;cursor:pointer}main{padding:22px 16px 60px}}
+</style>
+<div class="shell" id="shell">
+<aside class="side">
+<div class="brand"><svg viewBox="0 0 1884.3 1353.9" aria-hidden="true"><path d="M0 1353.9 1218.7 0v329.1L479.7 1136.4l307-4 428.8-445 668.8 662.5h-294.2l-371.5-355.2-353.2 355.2Z" fill="currentColor"/></svg>Elevate Leads</div>
+<small>Leads</small>
+<a class="nav" href="#oversikt" data-v="oversikt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Översikt</a>
+<a class="nav" href="#leads" data-v="leads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Företag<em class="nav__n" id="navn"></em></a>
+<a class="nav" href="#om" data-v="om"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Om insamlingen</a>
+<div class="side__foot" id="stamp"></div>
+</aside>
+<div>
+<div class="top"><button id="menu" aria-label="Meny"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><b>Elevate Leads</b></div>
+<main>
+
+<style>
+.focus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.f{padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:#fff;text-align:left;cursor:pointer}
+.f:hover{border-color:var(--g)}
+.f b{display:block;font-size:30px;font-weight:600;line-height:1.1}
+.f span{color:var(--muted);font-size:14px}
+.f.is-hot{background:var(--g);border-color:var(--g);color:#fff}
+.f.is-hot span{color:#cfe3a8}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:0 0 18px}
+.st{padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.st h3{margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.barrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.barrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.barrow i{height:8px;border-radius:4px;background:var(--tint);position:relative;overflow:hidden}
+.barrow i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c,var(--g2));border-radius:4px}
+.barrow b{font-weight:600;min-width:28px;text-align:right}
+.sec{margin:22px 0 8px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:900px){.focus{gap:8px}.f{padding:12px;border-radius:14px}.f b{font-size:24px}.f span{font-size:12px}}
+</style>
+<section id="v-oversikt" hidden>
+<div class="page-h"><div><h1>Översikt</h1><p id="ov-sub"></p></div></div>
+<div id="demo1"></div>
+<div class="focus" id="focus"></div>
+<div class="stats">
+<div class="st"><h3>Status</h3><div id="s-status"></div></div>
+<div class="st"><h3>Bransch</h3><div id="s-ind"></div></div>
+<div class="st"><h3>Region</h3><div id="s-reg"></div></div>
+</div>
+<div class="sec">Bästa leads just nu</div>
+<div id="toplist"></div>
+</section>
+
+<style>
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;margin:0 0 14px;padding:3px;border-radius:999px;background:#e9eee8}
+.seg__b{height:34px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font-weight:600;cursor:pointer}
+.seg__b em{font-style:normal;opacity:.6}
+.seg__b.is-on{background:#fff;color:var(--g);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.input{height:42px;padding:0 14px;border:1px solid var(--line);border-radius:21px;background:#fff;font-size:16px}
+.bar .input{flex:0 1 auto}
+.bar .input[type=search]{flex:1 1 240px}
+.row{display:grid;grid-template-columns:32px minmax(0,1.3fr) auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-bottom:8px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;transition:box-shadow .15s}
+.row:hover{box-shadow:0 10px 24px -16px rgba(29,59,42,.45)}
+.row__who b,.row__who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row__who span,.row__next small{font-size:13px;color:var(--muted)}
+.row__next b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row__next small{display:block}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-size:12px;font-weight:700}
+.stg{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:12px;font-weight:600;white-space:nowrap}
+.stg i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.iconbtn{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
+.iconbtn:hover{background:rgba(127,127,127,.12)}
+.empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+@media (max-width:700px){.row{grid-template-columns:32px minmax(0,1fr) auto;row-gap:6px}.row__next{grid-column:2/4}.row .iconbtn{display:none}}
+</style>
+<section id="v-leads" hidden>
+<div class="page-h"><div><h1>Företag</h1><p>Klicka på ett företag för brister, e-post och källa.</p></div><div><button class="btn btn--ghost" id="copy" type="button">Kopiera som CSV</button></div></div>
+<div id="demo2"></div>
+<div class="seg" id="seg"></div>
+<div class="bar">
+<input class="input" id="q" type="search" placeholder="Sök namn, ort, e-post …" aria-label="Sök">
+<select class="input" id="fi" aria-label="Bransch"><option value="">Alla branscher</option></select>
+<select class="input" id="fr" aria-label="Region"><option value="">Alla regioner</option></select>
+</div>
+<div id="rows"></div>
+</section>
+
+<style>
+.info{margin-bottom:14px;padding:14px 18px;border-left:4px solid var(--g2);border-radius:12px;background:var(--tint);font-size:15px}
+.panel{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:#fff;margin-bottom:14px;max-width:760px}
+.panel h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.panel p{margin:6px 0}
+</style>
+<section id="v-om" hidden>
+<div class="page-h"><div><h1>Om insamlingen</h1><p>Hur listan togs fram och vad siffrorna betyder.</p></div></div>
+<div class="info" id="method"></div>
+<div class="panel"><h3>Lätt analys</h3><p>Poängen bygger på det som gick att mäta vid besöket: mobilanpassning, copyright-år, sidtitel, WordPress-version, synliga fel och e-post. När systemet körs på datorn görs en fullständig analys automatiskt, och då kan fler företag kvalificera sig.</p></div>
+<div class="panel"><h3>Inga gissningar</h3><p>Varje e-postadress lästes av på företagets egen webbplats, och källsidan sparas. Aktivitetsstatus står som ”Ej bekräftad” tills Bolagsverkets register har kontrollerats.</p></div>
+<div class="panel"><h3>Enskilda firmor</h3><p>Enskilda firmor räknas som privatpersoner i marknadsföringslagen. Kalla mejl till dem kräver samtycke, och de är markerade i listan.</p></div>
+</section>
+</main>
+</div>
+</div>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(18,39,27,.45)}
+.box{width:100%;max-width:1000px;max-height:90vh;overflow:auto;border-radius:20px;background:var(--bg);box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.ld__head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:22px 26px 18px;background:var(--g);color:var(--cream);border-top:5px solid var(--c)}
+.ld__head h2{margin:2px 0 0;font-size:26px;color:#fff;font-weight:600}
+.ld__kicker{margin:0;font-size:13px;opacity:.7}
+.ld__head .iconbtn{color:var(--cream);border-color:rgba(253,251,245,.25)}
+.ld__links{display:flex;flex-wrap:wrap;gap:16px;padding:14px 26px 0;font-size:14px;font-weight:600}
+.ld__cols{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;padding:16px 26px 24px}
+.ld__cols>div{display:grid;gap:14px;align-content:start}
+.ld .panel{margin:0;max-width:none}
+.dl{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;margin:0;font-size:14px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0;overflow-wrap:anywhere}
+.boxt{padding:12px 14px;border-radius:12px;background:var(--tint);font-size:14px}
+.iss{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.iss li{padding:8px 12px;border-radius:10px;background:var(--bg);border-left:3px solid #c98a1b}
+.tag{display:inline-block;padding:2px 9px;border-radius:10px;background:var(--tint);color:var(--g);font-size:12px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translateX(-50%);padding:12px 18px;border-radius:14px;background:var(--g);color:#fff;font-size:14px}
+@media (max-width:900px){.ld__cols{grid-template-columns:1fr;padding:16px}.ld__head,.ld__links{padding-left:16px;padding-right:16px}.dlg{padding:0}.box{max-height:100vh;height:100vh;border-radius:0}.dl{grid-template-columns:110px minmax(0,1fr)}}
+</style>
+<div class="dlg" id="dlg" hidden><div class="box ld" role="dialog" aria-modal="true" aria-labelledby="dn">
+<div class="ld__head" id="dhead"><div><p class="ld__kicker" id="dk"></p><h2 id="dn"></h2></div><button class="iconbtn" id="close" type="button" aria-label="Stäng">&times;</button></div>
+<div class="ld__links" id="dlinks"></div>
+<div class="ld__cols"><div><div class="panel"><h3>Bedömning</h3><dl class="dl" id="dscore"></dl></div><div class="panel"><h3>Brister på webbplatsen</h3><ul class="iss" id="diss"></ul></div></div>
+<div><div class="panel"><h3>Kontakt och källa</h3><dl class="dl" id="dcontact"></dl></div><div class="panel"><h3>Motivering</h3><div class="boxt" id="dmot"></div></div></div></div>
+</div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const D=__DATA__;
+const META=__META__;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const SHORT={'Inga tydliga brister i lätt analys – full analys görs vid nästa körning':'Väntar på full analys','Ingen verifierad e-postadress hittad':'Ingen e-post','Branschen är inte relevant':'Fel bransch','Stor kedja / inte relevant kund':'Kedja'};
+const COL={q:'#3f8a5a',hot:'#c98a1b',wait:'#7f9488',none:'#a8b3ab',bad:'#a54848'};
+const state=c=>c.q?['q','Kvalificerad']:(c.ws>=25?['hot',SHORT[c.nr]||c.nr]:[c.nr.startsWith('Inga')?'wait':c.nr.startsWith('Ingen')?'none':'bad',SHORT[c.nr]||c.nr]);
+const ini=n=>n.replace(/\b(AB|HB|i|och|&)\b/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const host=w=>{try{return new URL(w).hostname.replace(/^www\./,'')}catch{return w||''}};
+const q=D.filter(c=>c.q);
+$('navn').textContent=D.length;
+$('stamp').textContent=META.date;
+$('method').textContent=META.method;
+if(META.demo){const d='<div class="demo"><b>Demoversion.</b> Alla företag här är påhittade.</div>';$('demo1').innerHTML=d;$('demo2').innerHTML=d}
+$('ov-sub').textContent=`${D.length} företag verifierade på sina egna webbplatser · ${D.filter(c=>c.e).length} med e-post`;
+$('focus').innerHTML=[[q.length,'Kvalificerade leads','q',1],[D.filter(c=>c.ws>=25).length,'Tydligt dålig webb','hot'],[D.filter(c=>c.e).length,'Med verifierad e-post','']].map(([v,l,f,h])=>`<button class="f${h?' is-hot':''}" data-f="${f}" type="button"><b>${v}</b><span>${esc(l)}</span></button>`).join('');
+const tally=(arr,f)=>{const m={};arr.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const bars=(el,rows,col)=>{const mx=Math.max(...rows.map(r=>r[1]));$(el).innerHTML=rows.map(([k,v])=>`<div class="barrow" style="--c:${col?col(k):'var(--g2)'}"><span>${esc(k)}</span><i style="--w:${v/mx*100}%"></i><b>${v}</b></div>`).join('')};
+const stCol={};D.forEach(c=>{const s=state(c);stCol[s[1]]=COL[s[0]]});
+bars('s-status',tally(D,c=>state(c)[1]),k=>stCol[k]);
+bars('s-ind',tally(D,c=>c.i||'Ej relevant').slice(0,7));
+bars('s-reg',tally(D,c=>c.r||'Okänd').slice(0,7));
+const row=c=>{const s=state(c);return `<article class="row" data-u="${esc(c.uid)}" tabindex="0" style="--c:${COL[s[0]]}"><span class="av">${esc(ini(c.n))}</span><div class="row__who"><b>${esc(c.n)}</b><span>${esc([c.c,c.i||'Bransch ej relevant'].filter(Boolean).join(' · '))}${c.sole?' · enskild firma':''}</span></div><span class="stg"><i></i>${esc(s[1])}</span><div class="row__next"><b>${esc(c.e||'Ingen e-post hittad')}</b><small>${esc(host(c.w))}${c.ws!=null?' · webbpoäng '+c.ws:''}</small></div><button class="iconbtn" type="button" aria-label="Öppna">&#8250;</button></article>`};
+const rank=(a,b)=>(b.q-a.q)||((b.ws??0)-(a.ws??0))||((b.ls??0)-(a.ls??0));
+const sorted=[...D].sort(rank);
+$('toplist').innerHTML=sorted.slice(0,6).map(row).join('');
+const fill=(el,vals)=>$(el).insertAdjacentHTML('beforeend',vals.map(v=>`<option>${esc(v)}</option>`).join(''));
+fill('fi',[...new Set(D.map(c=>c.i).filter(Boolean))].sort());
+fill('fr',[...new Set(D.map(c=>c.r).filter(Boolean))].sort());
+const SEGS=[['all','Alla',()=>true],['q','Kvalificerade',c=>c.q],['hot','Dålig webb',c=>c.ws>=25],['wait','Väntar på analys',c=>!c.q&&c.nr.startsWith('Inga')],['out','Bortvalda',c=>!c.q&&!c.nr.startsWith('Inga')&&!(c.ws>=25)]];
+let seg='all',view=sorted;
+const drawSeg=()=>{$('seg').innerHTML=SEGS.map(([k,l,f])=>`<button class="seg__b${seg===k?' is-on':''}" data-s="${k}" type="button">${l} <em>${D.filter(f).length}</em></button>`).join('')};
+const render=()=>{const s=$('q').value.toLowerCase().trim(),ind=$('fi').value,reg=$('fr').value,f=SEGS.find(x=>x[0]===seg)[2];
+ view=sorted.filter(c=>f(c)&&(!ind||c.i===ind)&&(!reg||c.r===reg)&&(!s||[c.n,c.c,c.e,c.w,c.i].join(' ').toLowerCase().includes(s)));
+ drawSeg();$('rows').innerHTML=view.length?view.map(row).join(''):'<div class="empty">Inga företag matchar filtret.</div>'};
+$('seg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){seg=b.dataset.s;render()}});
+['q','fi','fr'].forEach(id=>$(id).addEventListener('input',render));
+$('focus').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;seg=b.dataset.f||'all';if(!b.dataset.f)$('q').value='@';location.hash='leads';render()});
+const dl=rows=>rows.filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+const open=u=>{const c=D.find(x=>x.uid===u);if(!c)return;const s=state(c);
+ $('dhead').style.setProperty('--c',COL[s[0]]);
+ $('dk').textContent=[c.i||'Bransch ej relevant',c.c,c.r].filter(Boolean).join(' · ');
+ $('dn').textContent=c.n;
+ $('dlinks').innerHTML=[c.w?`<a href="${esc(c.w)}">${esc(host(c.w))} &#8599;</a>`:'',c.es?`<a href="${esc(c.es)}">E-postkälla &#8599;</a>`:''].join('');
+ $('dscore').innerHTML=dl([['Status',`<span class="tag">${esc(s[1])}</span>`],['Prioritet',c.q?esc(c.p):''],['Lead-poäng',c.ls!=null?esc(c.ls):''],['Webbpoäng',c.ws!=null?esc(c.ws)+' / 100':''],['Kategori',esc(c.wc||'')]]);
+ $('diss').innerHTML=(c.iss||[]).length?c.iss.map(x=>`<li>${esc(x)}</li>`).join(''):'<li style="border-color:var(--line)">Inga brister hittades i den lätta analysen.</li>';
+ $('dcontact').innerHTML=dl([['E-post',esc((c.ems||[]).join(', '))||'Ingen hittad'],['Org.nr',esc(c.o||'')],['Postnummer',esc(c.pc||'')],['Aktivitet',esc(c.st)],['Kalla mejl',c.sole?'Enskild firma – kräver samtycke':'']]);
+ $('dmot').textContent=c.m;
+ $('dlg').hidden=false;$('close').focus()};
+const close=()=>{$('dlg').hidden=true};
+document.addEventListener('click',e=>{const r=e.target.closest('.row');if(r)open(r.dataset.u)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Enter'){const r=e.target.closest('.row');if(r)open(r.dataset.u)}});
+$('close').addEventListener('click',close);
+$('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')close()});
+$('menu').addEventListener('click',()=>$('shell').classList.toggle('is-menu'));
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,2400)};
+$('copy').addEventListener('click',async()=>{
+ const cols=[['Företag','n'],['Ort','c'],['Region','r'],['Bransch','i'],['Webbplats','w'],['E-post','e'],['E-postkälla','es'],['Org.nr','o'],['Prioritet','p'],['Lead-poäng','ls'],['Webbpoäng','ws'],['Kvalificerad','q'],['Skäl','nr'],['Kräver samtycke','sole'],['Aktivitet','st'],['Motivering','m']];
+ const cell=v=>{v=v===true?'Ja':v===false?'Nej':(v??'');v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const csv=[cols.map(c=>c[0]).join(';'),...view.map(r=>cols.map(c=>cell(r[c[1]])).join(';'))].join('\n');
+ try{await navigator.clipboard.writeText(csv);toast(`Kopierade ${view.length} rader`)}catch{toast('Kopieringen nekades av webbläsaren')}});
+const route=()=>{const v=['oversikt','leads','om'].includes(location.hash.slice(1))?location.hash.slice(1):'oversikt';
+ document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+ document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('is-on',n.dataset.v===v));
+ $('shell').classList.remove('is-menu');scrollTo(0,0)};
+addEventListener('hashchange',route);
+render();route();
+}
+</script>
+</body>
+</html>
