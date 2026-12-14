@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elevate Leads</title>
+<meta name="claude:search" content="Leadsdashboard för Elevate Studio med svenska hantverks- och serviceföretag och bedömning av deras webbplatser. Man filtrerar på bransch, region och prioritet, söker, öppnar ett företag för att se brister och e-postkälla och kopierar listan som CSV. Ser ut som en ren nyhetssida med röd flik, stora nyckeltal och en tabell, ungefär som ett CRM eller en prospektlista.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef0);--mute:light-dark(#5b6670,#9fb0b8);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb8d3);--pan:light-dark(#e3ecf0,#18262d);--rule:light-dark(#d5dde1,#2a3a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--rule)}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;padding:6px 12px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0}
+.top small{color:var(--mute)}
+.hero{padding:26px 0 18px}
+.hero h1{font-size:clamp(30px,4.6vw,50px);max-width:22ch}
+.hero p{max-width:68ch;color:var(--mute);margin:12px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--ink);margin-top:22px}
+.kpi{padding:14px 16px 14px 0;border-right:1px solid var(--rule)}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:40px;line-height:1}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hot b{color:var(--red)}
+</style>
+<header><div class="wrap top"><span class="tab">Elevate Leads</span><small>Demoversion med påhittade företag · <span id="stamp"></span></small></div></header>
+<section class="wrap hero">
+<h1 id="headline"></h1>
+<p id="lede"></p>
+<div class="kpis" id="kpis"></div>
+</section>
+
+<style>
+.why{background:var(--pan);padding:22px 0}
+.why h2{font-size:26px;margin-bottom:12px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;gap:12px;align-items:center;font-size:15px}
+.bar i{display:block;height:14px;background:var(--slate)}
+.bar.q i{background:var(--red)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+</style>
+<section class="why"><div class="wrap cols">
+<div><h2>Varför företagen inte kvalificerade sig</h2><div class="bars" id="reasons"></div></div>
+<div><h2>Var de finns</h2><div class="bars" id="regions"></div></div>
+</div></section>
+
+<style>
+.list{padding:26px 0 40px}
+.list h2{font-size:30px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.filters select,.filters input{min-height:44px;padding:8px 10px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.filters input{flex:1 1 220px}
+.filters button,.btn{min-height:44px;padding:8px 14px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 8px 8px 0}
+td{padding:10px 8px 10px 0;border-bottom:1px solid var(--rule);vertical-align:top;font-size:15px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--pan)}
+.pill{display:inline-block;padding:1px 8px;font-size:13px;font-weight:600;border:1px solid currentColor}
+.p-Högsta{color:var(--red)}.p-Hög{color:#c2560c}.p-Medelhög{color:var(--slate)}.p-Exkluderas{color:var(--mute)}
+.ok{color:var(--red);font-weight:600}
+.muted{color:var(--mute)}
+#count{color:var(--mute);font-size:14px}
+</style>
+<section class="wrap list" id="leads">
+<h2>Alla insamlade företag</h2>
+<div class="filters">
+<input id="q" type="search" placeholder="Sök namn, ort, e-post …" aria-label="Sök">
+<select id="fs" aria-label="Status"><option value="">Alla</option><option value="q">Kvalificerade</option><option value="n">Ej kvalificerade</option></select>
+<select id="fi" aria-label="Bransch"><option value="">Alla branscher</option></select>
+<select id="fr" aria-label="Region"><option value="">Alla regioner</option></select>
+<button id="copy" type="button">Kopiera som CSV</button>
+</div>
+<div id="count" aria-live="polite"></div>
+<table class="stack"><thead><tr><th>Företag</th><th>Ort</th><th>Bransch</th><th>Webb</th><th>Prioritet</th><th>Status</th><th>E-post</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+
+<style>
+dialog{max-width:680px;width:calc(100% - 32px);border:0;padding:0;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,25,.55)}
+.dh{background:var(--pan);padding:18px 20px}
+.dh h2{font-size:28px}
+.db{padding:16px 20px 20px}
+.db dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 12px;margin:0 0 14px}
+.db dt{color:var(--mute);font-size:14px}
+.db dd{margin:0;overflow-wrap:anywhere}
+.db ul{margin:6px 0 14px;padding-left:20px}
+.db a{color:var(--slate)}
+</style>
+<dialog id="dlg"><div class="dh"><h2 id="dn"></h2><div id="dsub" class="muted"></div></div><div class="db" id="dbody"></div><div style="padding:0 20px 20px"><button class="btn" id="close" type="button">Stäng</button></div></dialog>
+
+<style>
+footer{background:var(--pan);padding:26px 0;font-size:15px}
+footer h2{font-size:22px;margin-bottom:8px}
+footer p{max-width:80ch;margin:6px 0}
+</style>
+<footer><div class="wrap">
+<h2>Om demoversionen</h2>
+<p id="method"></p>
+<p>Prioritet och poäng kommer från en <b>lätt analys</b> vid besöket (mobilanpassning, copyright-år, sidtitel, WordPress-version, synliga fel, e-post). När systemet körs på datorn görs en fullständig analys automatiskt, och då kan fler företag kvalificera sig.</p>
+<p>Ingen uppgift är gissad. Varje e-postadress lästes av på företagets egen webbplats, och källsidan visas för varje företag. Aktivitetsstatus står som ”Ej bekräftad” eftersom Bolagsverkets fil inte kunde hämtas i den här körningen.</p>
+</div></footer>
+
+<script>
+{
+const D=[{"uid": "demo0", "n": "Norrbacka Bygg AB", "c": "Stockholm", "r": "Stockholm", "rp": 1, "i": "Byggföretag", "w": "https://norrbackabygg.example/", "e": "info@norrbackabygg.example", "es": "https://norrbackabygg.example/kontakt", "o": null, "p": "Medelhög", "ls": 48, "ws": 43, "wc": "Mindre förbättringsmöjligheter", "iss": ["Saknar mobilanpassning (ingen viewport-inställning)", "Copyright 2016 – sidan verkar inte ha uppdaterats på länge", "Mycket enkel, äldre sidkonstruktion"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": true, "nr": "", "sole": false, "st": "Ej bekräftad", "ems": ["info@norrbackabygg.example"], "pc": null}, {"uid": "demo1", "n": "Ekvall Måleri AB", "c": "Göteborg", "r": "Göteborg", "rp": 1, "i": "Målare", "w": "https://ekvallmaleri.example/", "e": "info@ekvallmaleri.example", "es": "https://ekvallmaleri.example/kontakt", "o": null, "p": "Medelhög", "ls": 48, "ws": 35, "wc": "Mindre förbättringsmöjligheter", "iss": ["Webbhotellspaketet har löpt ut – besökare ser en varningsbanner"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": true, "nr": "", "sole": false, "st": "Ej bekräftad", "ems": ["info@ekvallmaleri.example"], "pc": null}, {"uid": "demo2", "n": "Lindgårdens VVS AB", "c": "Malmö", "r": "Malmö", "rp": 1, "i": "VVS och rörmokare", "w": "https://lindgardensvvs.example/", "e": "info@lindgardensvvs.example", "es": "https://lindgardensvvs.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 14, "wc": "Modern och komplett", "iss": ["Felaktig teckenkodning – å, ä och ö visas som konstiga tecken", "Gammal WordPress-version (5.4)"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@lindgardensvvs.example"], "pc": null}, {"uid": "demo3", "n": "Sjöviks El AB", "c": "Uppsala", "r": "Uppsala", "rp": 2, "i": "Elektriker", "w": "https://sjoviksel.example/", "e": null, "es": null, "o": null, "p": "Exkluderas", "ls": 28, "ws": 5, "wc": "Modern och komplett", "iss": ["Saknar beskrivande sidtitel (dåligt för Google)"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Ingen verifierad e-postadress hittad", "sole": false, "st": "Ej bekräftad", "ems": [], "pc": null}, {"uid": "demo4", "n": "Björkhaga Snickeri AB", "c": "Västerås", "r": "Västerås", "rp": 3, "i": "Snickare", "w": "https://bjorkhagasnickeri.example/", "e": "info@bjorkhagasnickeri.example", "es": "https://bjorkhagasnickeri.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 10, "wc": "Modern och komplett", "iss": ["Copyright 2021 – inte uppdaterad på några år", "Använder gratis e-post (Gmail/Hotmail m.fl.) i stället för egen domän"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@bjorkhagasnickeri.example"], "pc": null}, {"uid": "demo5", "n": "Granlunds Tak AB", "c": "Örebro", "r": "Övriga Sverige", "rp": 4, "i": "Takläggare", "w": "https://granlundstak.example/", "e": "info@granlundstak.example", "es": "https://granlundstak.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 2, "wc": "Modern och komplett", "iss": [], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@granlundstak.example"], "pc": null}, {"uid": "demo6", "n": "Ängsbo Städ AB", "c": "Gävle", "r": "Övriga Sverige", "rp": 4, "i": "Städning", "w": "https://angsbostad.example/", "e": "info@angsbostad.example", "es": "https://angsbostad.example/kontakt", "o": null, "p": "Medelhög", "ls": 48, "ws": 43, "wc": "Mindre förbättringsmöjligheter", "iss": ["Saknar mobilanpassning (ingen viewport-inställning)", "Copyright 2016 – sidan verkar inte ha uppdaterats på länge", "Mycket enkel, äldre sidkonstruktion"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": true, "nr": "", "sole": false, "st": "Ej bekräftad", "ems": ["info@angsbostad.example"], "pc": null}, {"uid": "demo7", "n": "Bergviks Trädgård AB", "c": "Kalmar", "r": "Kalmar", "rp": 3, "i": "Trädgårdsföretag", "w": "https://bergvikstradgard.example/", "e": "info@bergvikstradgard.example", "es": "https://bergvikstradgard.example/kontakt", "o": null, "p": "Medelhög", "ls": 48, "ws": 35, "wc": "Mindre förbättringsmöjligheter", "iss": ["Webbhotellspaketet har löpt ut – besökare ser en varningsbanner"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": true, "nr": "", "sole": false, "st": "Ej bekräftad", "ems": ["info@bergvikstradgard.example"], "pc": null}, {"uid": "demo8", "n": "Strandhems Bygg AB", "c": "Stockholm", "r": "Stockholm", "rp": 1, "i": "Byggföretag", "w": "https://strandhemsbygg.example/", "e": "info@strandhemsbygg.example", "es": "https://strandhemsbygg.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 14, "wc": "Modern och komplett", "iss": ["Felaktig teckenkodning – å, ä och ö visas som konstiga tecken", "Gammal WordPress-version (5.4)"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@strandhemsbygg.example"], "pc": null}, {"uid": "demo9", "n": "Tallbacka Måleri AB", "c": "Göteborg", "r": "Göteborg", "rp": 1, "i": "Målare", "w": "https://tallbackamaleri.example/", "e": "info@tallbackamaleri.example", "es": "https://tallbackamaleri.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 5, "wc": "Modern och komplett", "iss": ["Saknar beskrivande sidtitel (dåligt för Google)"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@tallbackamaleri.example"], "pc": null}, {"uid": "demo10", "n": "Lövdala VVS AB", "c": "Malmö", "r": "Malmö", "rp": 1, "i": "VVS och rörmokare", "w": "https://lovdalavvs.example/", "e": null, "es": null, "o": null, "p": "Exkluderas", "ls": 28, "ws": 10, "wc": "Modern och komplett", "iss": ["Copyright 2021 – inte uppdaterad på några år", "Använder gratis e-post (Gmail/Hotmail m.fl.) i stället för egen domän"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Ingen verifierad e-postadress hittad", "sole": false, "st": "Ej bekräftad", "ems": [], "pc": null}, {"uid": "demo11", "n": "Stenkulla El AB", "c": "Uppsala", "r": "Uppsala", "rp": 2, "i": "Elektriker", "w": "https://stenkullael.example/", "e": "info@stenkullael.example", "es": "https://stenkullael.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 2, "wc": "Modern och komplett", "iss": [], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@stenkullael.example"], "pc": null}, {"uid": "demo12", "n": "Vasskärs Snickeri AB", "c": "Västerås", "r": "Västerås", "rp": 3, "i": "Snickare", "w": "https://vasskarssnickeri.example/", "e": "info@vasskarssnickeri.example", "es": "https://vasskarssnickeri.example/kontakt", "o": null, "p": "Medelhög", "ls": 48, "ws": 43, "wc": "Mindre förbättringsmöjligheter", "iss": ["Saknar mobilanpassning (ingen viewport-inställning)", "Copyright 2016 – sidan verkar inte ha uppdaterats på länge", "Mycket enkel, äldre sidkonstruktion"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": true, "nr": "", "sole": false, "st": "Ej bekräftad", "ems": ["info@vasskarssnickeri.example"], "pc": null}, {"uid": "demo13", "n": "Ekudden Tak AB", "c": "Örebro", "r": "Övriga Sverige", "rp": 4, "i": "Takläggare", "w": "https://ekuddentak.example/", "e": "info@ekuddentak.example", "es": "https://ekuddentak.example/kontakt", "o": null, "p": "Medelhög", "ls": 48, "ws": 35, "wc": "Mindre förbättringsmöjligheter", "iss": ["Webbhotellspaketet har löpt ut – besökare ser en varningsbanner"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": true, "nr": "", "sole": false, "st": "Ej bekräftad", "ems": ["info@ekuddentak.example"], "pc": null}, {"uid": "demo14", "n": "Hagalunds Städ AB", "c": "Gävle", "r": "Övriga Sverige", "rp": 4, "i": "Städning", "w": "https://hagalundsstad.example/", "e": "info@hagalundsstad.example", "es": "https://hagalundsstad.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 14, "wc": "Modern och komplett", "iss": ["Felaktig teckenkodning – å, ä och ö visas som konstiga tecken", "Gammal WordPress-version (5.4)"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@hagalundsstad.example"], "pc": null}, {"uid": "demo15", "n": "Rönnebo Trädgård AB", "c": "Kalmar", "r": "Kalmar", "rp": 3, "i": "Trädgårdsföretag", "w": "https://ronnebotradgard.example/", "e": "info@ronnebotradgard.example", "es": "https://ronnebotradgard.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 5, "wc": "Modern och komplett", "iss": ["Saknar beskrivande sidtitel (dåligt för Google)"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@ronnebotradgard.example"], "pc": null}, {"uid": "demo16", "n": "Solviks Bygg AB", "c": "Stockholm", "r": "Stockholm", "rp": 1, "i": "Byggföretag", "w": "https://solviksbygg.example/", "e": "info@solviksbygg.example", "es": "https://solviksbygg.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 10, "wc": "Modern och komplett", "iss": ["Copyright 2021 – inte uppdaterad på några år", "Använder gratis e-post (Gmail/Hotmail m.fl.) i stället för egen domän"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@solviksbygg.example"], "pc": null}, {"uid": "demo17", "n": "Kvarnbo Måleri AB", "c": "Göteborg", "r": "Göteborg", "rp": 1, "i": "Målare", "w": "https://kvarnbomaleri.example/", "e": null, "es": null, "o": null, "p": "Exkluderas", "ls": 28, "ws": 2, "wc": "Modern och komplett", "iss": [], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Ingen verifierad e-postadress hittad", "sole": false, "st": "Ej bekräftad", "ems": [], "pc": null}, {"uid": "demo18", "n": "Älvdals VVS AB", "c": "Malmö", "r": "Malmö", "rp": 1, "i": "VVS och rörmokare", "w": "https://alvdalsvvs.example/", "e": "info@alvdalsvvs.example", "es": "https://alvdalsvvs.example/kontakt", "o": null, "p": "Medelhög", "ls": 48, "ws": 43, "wc": "Mindre förbättringsmöjligheter", "iss": ["Saknar mobilanpassning (ingen viewport-inställning)", "Copyright 2016 – sidan verkar inte ha uppdaterats på länge", "Mycket enkel, äldre sidkonstruktion"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": true, "nr": "", "sole": false, "st": "Ej bekräftad", "ems": ["info@alvdalsvvs.example"], "pc": null}, {"uid": "demo19", "n": "Furuhems El AB", "c": "Uppsala", "r": "Uppsala", "rp": 2, "i": "Elektriker", "w": "https://furuhemsel.example/", "e": "info@furuhemsel.example", "es": "https://furuhemsel.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 35, "wc": "Mindre förbättringsmöjligheter", "iss": ["Webbhotellspaketet har löpt ut – besökare ser en varningsbanner"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@furuhemsel.example"], "pc": null}, {"uid": "demo20", "n": "Mossens Snickeri AB", "c": "Västerås", "r": "Västerås", "rp": 3, "i": "Snickare", "w": "https://mossenssnickeri.example/", "e": "info@mossenssnickeri.example", "es": "https://mossenssnickeri.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 14, "wc": "Modern och komplett", "iss": ["Felaktig teckenkodning – å, ä och ö visas som konstiga tecken", "Gammal WordPress-version (5.4)"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@mossenssnickeri.example"], "pc": null}, {"uid": "demo21", "n": "Skogsby Tak AB", "c": "Örebro", "r": "Övriga Sverige", "rp": 4, "i": "Takläggare", "w": "https://skogsbytak.example/", "e": "info@skogsbytak.example", "es": "https://skogsbytak.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 5, "wc": "Modern och komplett", "iss": ["Saknar beskrivande sidtitel (dåligt för Google)"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@skogsbytak.example"], "pc": null}, {"uid": "demo22", "n": "Åsbacka Städ AB", "c": "Gävle", "r": "Övriga Sverige", "rp": 4, "i": "Städning", "w": "https://asbackastad.example/", "e": "info@asbackastad.example", "es": "https://asbackastad.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 10, "wc": "Modern och komplett", "iss": ["Copyright 2021 – inte uppdaterad på några år", "Använder gratis e-post (Gmail/Hotmail m.fl.) i stället för egen domän"], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@asbackastad.example"], "pc": null}, {"uid": "demo23", "n": "Udden Trädgård AB", "c": "Kalmar", "r": "Kalmar", "rp": 3, "i": "Trädgårdsföretag", "w": "https://uddentradgard.example/", "e": "info@uddentradgard.example", "es": "https://uddentradgard.example/kontakt", "o": null, "p": "Exkluderas", "ls": 28, "ws": 2, "wc": "Modern och komplett", "iss": [], "m": "Exempelföretag – påhittad motivering för demonstration.", "q": false, "nr": "Inga tydliga brister i lätt analys – full analys görs vid nästa körning", "sole": false, "st": "Ej bekräftad", "ems": ["info@uddentradgard.example"], "pc": null}];
+const META={"date": "Demoversion", "method": "Detta är en demoversion med påhittade exempelföretag (domäner på .example). De riktiga insamlade företagen visas bara i den privata versionen och i systemet på din dator."};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const q=D.filter(c=>c.q), nq=D.filter(c=>!c.q);
+$('stamp').textContent=META.date;
+$('headline').textContent=`${D.length} exempelföretag (påhittade) – ${q.length} kvalificerade leads hittills`;
+$('lede').textContent=`Exempeldata – alla företag är påhittade. ${D.filter(c=>c.e).length} har en offentlig e-postadress med källa. De flesta sajter fick för få brister i den lätta analysen, så de väntar på fullständig analys innan de räknas som leads.`;
+const kp=[[D.length,'Företag i databasen'],[q.length,'Kvalificerade leads',1],[D.filter(c=>c.e).length,'Med verifierad e-post'],[D.filter(c=>c.ws>=25).length,'Tydliga webbrister'],[D.filter(c=>c.rp&&c.rp<=2).length,'Sthlm, Gbg, Malmö, Uppsala'],[0,'Spärrade kunder träffade']];
+$('kpis').innerHTML=kp.map(([v,l,h])=>`<div class="kpi${h?' hot':''}"><b>${v}</b><span>${esc(l)}</span></div>`).join('');
+const tally=(arr,f)=>{const m={};arr.forEach(x=>{const k=f(x);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const bars=(el,rows,hot)=>{const mx=Math.max(...rows.map(r=>r[1]));$(el).innerHTML=rows.map(([k,v])=>`<div class="bar${k===hot?' q':''}"><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><em>${v}</em></div>`).join('')};
+bars('reasons',tally(D,c=>c.q?'Kvalificerade':c.nr),'Kvalificerade');
+bars('regions',tally(D,c=>c.r||'Okänd').slice(0,8));
+const fill=(el,vals)=>{$(el).insertAdjacentHTML('beforeend',vals.map(v=>`<option>${esc(v)}</option>`).join(''))};
+fill('fi',[...new Set(D.map(c=>c.i).filter(Boolean))].sort());
+fill('fr',[...new Set(D.map(c=>c.r).filter(Boolean))].sort());
+const host=w=>{try{return new URL(w).hostname.replace(/^www\./,'')}catch{return w||''}};
+let view=D;
+const render=()=>{
+ const s=$('q').value.toLowerCase().trim(),st=$('fs').value,ind=$('fi').value,reg=$('fr').value;
+ view=D.filter(c=>(!st||(st==='q')===!!c.q)&&(!ind||c.i===ind)&&(!reg||c.r===reg)&&(!s||[c.n,c.c,c.e,c.w,c.i].join(' ').toLowerCase().includes(s)));
+ $('count').textContent=`Visar ${view.length} av ${D.length}`;
+ $('rows').innerHTML=view.map((c,i)=>`<tr data-u="${esc(c.uid)}" tabindex="0"><td><b>${esc(c.n)}</b></td><td>${esc(c.c||'–')}</td><td>${esc(c.i||'Ej relevant')}</td><td class="muted">${esc(host(c.w))}</td><td>${c.p&&c.q?`<span class="pill p-${esc(c.p)}">${esc(c.p)}</span>`:''}</td><td>${c.q?'<span class="ok">Kvalificerad</span>':`<span class="muted">${esc(c.nr)}</span>`}</td><td>${esc(c.e||'–')}</td></tr>`).join('');
+};
+['q','fs','fi','fr'].forEach(id=>$(id).addEventListener('input',render));
+const open=u=>{const c=D.find(x=>x.uid===u);if(!c)return;
+ $('dn').textContent=c.n;
+ $('dsub').textContent=[c.i||'Bransch ej relevant',c.c,c.r].filter(Boolean).join(' · ');
+ const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+ $('dbody').innerHTML=`<dl>${row('Status',c.q?'<b class="ok">Kvalificerad lead</b>':esc(c.nr))}${row('Prioritet',c.q?esc(c.p||''):'')}${row('Lead-poäng',esc(c.ls??''))}${row('Webbpoäng',c.ws!=null?esc(c.ws)+' / 100 – '+esc(c.wc||''):'')}${row('Webbplats',c.w?`<a href="${esc(c.w)}">${esc(c.w)}</a>`:'')}${row('E-post',esc((c.ems||[]).join(', ')))}${row('E-postkälla',c.es?`<a href="${esc(c.es)}">${esc(c.es)}</a>`:'')}${row('Org.nr',esc(c.o||''))}${row('Postnummer',esc(c.pc||''))}${row('Aktivitet',esc(c.st))}${row('Kalla mejl',c.sole?'Enskild firma – kräver samtycke':'')}</dl><b>Brister som hittades</b>${(c.iss||[]).length?`<ul>${c.iss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="muted">Inga i den lätta analysen.</p>'}<b>Motivering</b><p>${esc(c.m)}</p>`;
+ $('dlg').showModal()};
+$('rows').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)open(tr.dataset.u)});
+$('rows').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr');if(tr)open(tr.dataset.u)}});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('copy').addEventListener('click',async()=>{
+ const cols=[['Företag','n'],['Ort','c'],['Region','r'],['Bransch','i'],['Webbplats','w'],['E-post','e'],['E-postkälla','es'],['Org.nr','o'],['Prioritet','p'],['Lead-poäng','ls'],['Webbpoäng','ws'],['Kvalificerad','q'],['Skäl','nr'],['Kräver samtycke','sole'],['Aktivitet','st'],['Motivering','m']];
+ const cell=v=>{v=v===true?'Ja':v===false?'Nej':(v??'');v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const csv=[cols.map(c=>c[0]).join(';'),...view.map(r=>cols.map(c=>cell(r[c[1]])).join(';'))].join('\n');
+ try{await navigator.clipboard.writeText(csv);$('copy').textContent=`Kopierat (${view.length} rader)`}catch{$('copy').textContent='Kopiering nekades'}
+ setTimeout(()=>$('copy').textContent='Kopiera som CSV',2500)});
+$('method').textContent=META.method;
+render();
+}
+</script>
+</body>
+</html>

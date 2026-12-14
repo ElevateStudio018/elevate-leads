@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Leads – Elevate Leads{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><h1>Leads</h1><p class="muted">{{ total|num }} företag matchar filtret.</p></div>
+  <div class="run-controls"><a class="btn primary" href="/export.csv?{{ qs }}">Exportera till CSV</a></div>
+</section>
+<form class="filters" method="get" action="/leads">
+  <input type="search" name="q" placeholder="Sök namn, org.nr, e-post, ort, domän" value="{{ params.q or '' }}">
+  <select name="visa">
+    {% for v, l in [('kvalificerade','Kvalificerade'),('alla','Alla'),('ej_kvalificerade','Ej kvalificerade'),('exkluderade','Exkluderade')] %}
+    <option value="{{ v }}" {{ 'selected' if params.visa == v }}>{{ l }}</option>{% endfor %}
+  </select>
+  <select name="bransch"><option value="">Alla branscher</option>
+    {% for i in options.industries %}<option {{ 'selected' if params.bransch == i }}>{{ i }}</option>{% endfor %}</select>
+  <select name="region"><option value="">Alla regioner</option>
+    {% for r in options.regions %}<option {{ 'selected' if params.region == r }}>{{ r }}</option>{% endfor %}</select>
+  <input type="text" name="stad" placeholder="Stad" value="{{ params.stad or '' }}" size="10">
+  <select name="prioritet"><option value="">Alla prioriteter</option>
+    {% for p in options.priorities %}<option {{ 'selected' if params.prioritet == p }}>{{ p }}</option>{% endfor %}</select>
+  <input type="number" name="min_score" placeholder="Min score" min="0" max="100" value="{{ params.min_score or '' }}">
+  <input type="number" name="max_score" placeholder="Max score" min="0" max="100" value="{{ params.max_score or '' }}">
+  <select name="hemsida"><option value="">Alla hemsidestatus</option>
+    {% for k, l in ws_labels.items() %}<option value="{{ k }}" {{ 'selected' if params.hemsida == k }}>{{ l }}</option>{% endfor %}</select>
+  <select name="bolagsform"><option value="">Alla bolagsformer</option>
+    <option value="juridisk" {{ 'selected' if params.bolagsform == 'juridisk' }}>Juridiska personer (AB, HB …)</option>
+    <option value="enskild" {{ 'selected' if params.bolagsform == 'enskild' }}>Enskilda firmor</option></select>
+  <select name="sortera">
+    {% for v, l in [('score','Högst score'),('namn','Namn'),('stad','Stad'),('nyast','Senast insamlade')] %}
+    <option value="{{ v }}" {{ 'selected' if params.sortera == v }}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn">Filtrera</button>
+  <a class="btn ghost" href="/leads">Rensa</a>
+</form>
+<div class="tablewrap">
+<table class="leads">
+  <thead><tr><th>Score</th><th>Prioritet</th><th>Företag</th><th>Bransch</th><th>Stad</th><th>E-post</th><th>Hemsida</th><th>Motivering</th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+  <tr>
+    <td class="num"><span class="score">{{ c.lead_score if c.lead_score is not none else '–' }}</span></td>
+    <td>{% if c.priority %}<span class="prio prio-{{ c.priority|lower }}">{{ c.priority }}</span>{% endif %}</td>
+    <td><a href="/foretag/{{ c.uid }}"><strong>{{ c.name }}</strong></a>
+        <div class="small muted">{{ c.orgnr|orgnr }}{% if c.cold_email_requires_consent %} · <span class="warn">enskild firma</span>{% endif %}{% if c.reviewed %} · granskad{% endif %}</div></td>
+    <td>{{ c.industry or '–' }}</td>
+    <td>{{ c.city or '–' }}</td>
+    <td>{{ c.email or '–' }}</td>
+    <td>{% if c.website %}<a href="{{ c.website }}" target="_blank" rel="noopener">{{ c.website_domain or c.website }}</a>{% elif c.social_url %}<a href="{{ c.social_url }}" target="_blank" rel="noopener">sociala medier</a>{% endif %}
+        <div class="small muted">{{ c.website_status|wsl }}</div></td>
+    <td class="small">{% if c.excluded %}<span class="warn">{{ c.exclusion_reason or 'Exkluderad' }}</span>{% else %}{{ c.motivation or c.not_qualified_reason or '' }}{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="muted">Inga företag matchar. Har insamlingen startats?</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="pager">
+  {% if page > 1 %}<a class="btn ghost" href="/leads?{{ qs }}&sida={{ page - 1 }}">← Föregående</a>{% endif %}
+  <span>Sida {{ page }} av {{ pages }}</span>
+  {% if page < pages %}<a class="btn ghost" href="/leads?{{ qs }}&sida={{ page + 1 }}">Nästa →</a>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Elevate Leads{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">Elevate Leads</a>
+  <nav>
+    <a href="/" class="{{ 'on' if active == 'oversikt' }}">Översikt</a>
+    <a href="/leads" class="{{ 'on' if active == 'leads' }}">Leads</a>
+    <a href="/dubbletter" class="{{ 'on' if active == 'dubbletter' }}">Dubbletter</a>
+    <a href="/sparrlista" class="{{ 'on' if active == 'sparrlista' }}">Spärrlista</a>
+    <a href="/kallor" class="{{ 'on' if active == 'kallor' }}">Källor &amp; inställningar</a>
+  </nav>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="foot">
+  Data: SCB och Bolagsverket (öppna data) · .se/.nu-zonfil © Internetstiftelsen (CC BY 4.0) ·
+  © OpenStreetMap-bidragsgivare (ODbL) · företagens egna webbplatser
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

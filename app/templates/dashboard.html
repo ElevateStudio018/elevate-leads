@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Översikt</h1>
+    <p class="muted">Kvalificerade leads mot målet {{ stats.target|num }}. Okänd företagsstatus stoppar aldrig ett lead – bara tydliga belägg gör det.</p>
+  </div>
+  <div class="run-controls">
+    {% if runner.running %}
+      <form method="post" action="/korning/stopp"><button class="btn danger">Stoppa insamlingen</button></form>
+    {% else %}
+      <form method="post" action="/korning/start"><input type="hidden" name="mode" value="full">
+        <button class="btn primary">Starta insamlingen</button></form>
+      <form method="post" action="/korning/start"><input type="hidden" name="mode" value="analys">
+        <button class="btn">Bara analys (hoppa över källuppdatering)</button></form>
+    {% endif %}
+  </div>
+</section>
+
+<section class="cards">
+  <div class="card big">
+    <div class="label">Kvalificerade leads</div>
+    <div class="value" id="qualified">{{ stats.qualified|num }}</div>
+    <div class="bar"><span id="progressbar" style="width: {{ stats.progress_pct }}%"></span></div>
+    <div class="small muted"><span id="progresspct">{{ stats.progress_pct }}</span> % av {{ stats.target|num }}</div>
+  </div>
+  <div class="card"><div class="label">Företag i databasen</div><div class="value" id="total">{{ stats.total|num }}</div>
+    <div class="small muted">utan dubbletter</div></div>
+  <div class="card"><div class="label">Kvar att analysera</div><div class="value" id="remaining">{{ stats.remaining_web|num }}</div>
+    <div class="small muted">hemsida och e-post</div></div>
+  <div class="card"><div class="label">Med verifierad e-post</div><div class="value">{{ stats.with_email|num }}</div></div>
+  <div class="card"><div class="label">Dubbletter att granska</div><div class="value"><a href="/dubbletter">{{ stats.duplicates_pending|num }}</a></div>
+    <div class="small muted">{{ stats.duplicates_merged|num }} sammanslagna</div></div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <h2>Insamlingens status</h2>
+    <p><span class="dot {{ 'live' if runner.running }}" id="rundot"></span>
+       <strong id="phase">{{ runner.phase }}</strong></p>
+    <pre class="log" id="log">{% for line in runner.log_lines|list %}{{ line }}
+{% else %}Loggen visas här när insamlingen körs.{% endfor %}</pre>
+    <h3>Senaste körningar</h3>
+    <table class="compact">
+      <tr><th>Start</th><th>Slut</th><th>Status</th><th>Resultat</th></tr>
+      {% for r in stats.last_runs %}
+      <tr><td>{{ r.started_at|dt }}</td><td>{{ r.finished_at|dt }}</td><td>{{ r.status }}</td><td>{{ r.message or r.phase or '' }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">Ingen körning ännu.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Tratten</h2>
+    <table class="compact">
+      {% for label, value in stats.funnel %}
+      <tr><td>{{ label }}</td><td class="num">{{ value|num }}</td></tr>
+      {% endfor %}
+    </table>
+    <h3>Kvalificerade per prioritet</h3>
+    <table class="compact">
+      {% for p, v in stats.by_priority.items() if p != 'Exkluderas' %}
+      <tr><td><span class="prio prio-{{ p|lower }}">{{ p }}</span></td>
+          <td class="num"><a href="/leads?prioritet={{ p }}">{{ v|num }}</a></td></tr>
+      {% endfor %}
+      <tr><td>varav enskilda firmor (kallmejl kräver samtycke)</td><td class="num">{{ stats.sole_traders_qualified|num }}</td></tr>
+    </table>
+    <h3>Varför företag inte kvalificeras</h3>
+    <table class="compact">
+      {% for reason, v in stats.not_qualified %}<tr><td>{{ reason }}</td><td class="num">{{ v|num }}</td></tr>
+      {% else %}<tr><td class="muted">Inga analyserade ännu.</td></tr>{% endfor %}
+    </table>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <h2>Datakällor</h2>
+    <table class="compact">
+      <tr><th>Källa</th><th>Status</th><th>Senast</th><th class="num">Poster</th></tr>
+      {% for name, src in sources.items() %}{% set st = states.get(name) %}
+      <tr><td>{{ src.info.label }}<div class="small muted">{{ src.info.license }}</div></td>
+          <td>{% if st and not st.enabled %}avstängd{% else %}{{ st.last_status if st and st.last_status else 'ej körd' }}{% endif %}</td>
+          <td>{{ st.last_run_at|dt if st else '–' }}</td><td class="num">{{ (st.items if st else 0)|num }}</td></tr>
+      {% endfor %}
+      <tr><td>Företagens egna webbplatser<div class="small muted">robots.txt respekteras, 1 anrop per 2 s och domän</div></td>
+          <td>används i analysen</td><td>–</td><td class="num">–</td></tr>
+    </table>
+    <p class="small"><a href="/kallor">Hantera källor, importera egna listor →</a></p>
+  </div>
+  <div class="panel">
+    <h2>Hemsidor</h2>
+    <table class="compact">
+      {% for label, v in stats.by_website.items() %}<tr><td>{{ label }}</td><td class="num">{{ v|num }}</td></tr>{% endfor %}
+    </table>
+    <h3>Kvalificerade per region</h3>
+    <table class="compact">
+      {% for region, v in stats.by_region %}<tr><td>{{ region }}</td><td class="num"><a href="/leads?region={{ region }}">{{ v|num }}</a></td></tr>
+      {% else %}<tr><td class="muted">–</td></tr>{% endfor %}
+    </table>
+  </div>
+</section>
+{% if stats.by_industry %}
+<section class="panel">
+  <h2>Kvalificerade per bransch</h2>
+  <div class="chips">
+    {% for ind, v in stats.by_industry %}<a class="chip" href="/leads?bransch={{ ind }}">{{ ind }} <b>{{ v|num }}</b></a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+<script>window.ELEVATE_POLL = true;</script>
+{% endblock %}

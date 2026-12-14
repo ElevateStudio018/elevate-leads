@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dubbletter – Elevate Leads{% endblock %}
+{% block content %}
+<section class="hero"><div><h1>Dubbletter att granska</h1>
+<p class="muted">Säkra träffar (samma org.nr, eller samma domän/e-post/telefon och liknande namn) slås ihop automatiskt. Här hamnar de osäkra.</p></div>
+<div class="run-controls">
+  <a class="btn {{ 'primary' if visa == 'granska' else 'ghost' }}" href="/dubbletter">Att granska</a>
+  <a class="btn {{ 'primary' if visa == 'sammanslagen' else 'ghost' }}" href="/dubbletter?visa=sammanslagen">Sammanslagna</a>
+  <a class="btn {{ 'primary' if visa == 'olika' else 'ghost' }}" href="/dubbletter?visa=olika">Olika företag</a>
+</div></section>
+<table class="leads">
+  <thead><tr><th>Företag A</th><th>Företag B</th><th>Varför</th><th>Likhet</th><th></th></tr></thead>
+  {% for d, a, b in pairs %}
+  <tr>
+    <td><a href="/foretag/{{ a.uid }}">{{ a.name }}</a><div class="small muted">{{ a.orgnr|orgnr }} · {{ a.city or '–' }} · {{ a.website_domain or '' }} · {{ a.email or '' }}</div></td>
+    <td><a href="/foretag/{{ b.uid }}">{{ b.name }}</a><div class="small muted">{{ b.orgnr|orgnr }} · {{ b.city or '–' }} · {{ b.website_domain or '' }} · {{ b.email or '' }}</div></td>
+    <td>{{ d.reason }}</td><td class="num">{{ d.similarity }} %</td>
+    <td>{% if visa == 'granska' %}<div class="actions">
+      <form method="post" action="/dubbletter/{{ d.id }}"><input type="hidden" name="action" value="behall_a"><button class="btn small">Samma – behåll A</button></form>
+      <form method="post" action="/dubbletter/{{ d.id }}"><input type="hidden" name="action" value="behall_b"><button class="btn small">Samma – behåll B</button></form>
+      <form method="post" action="/dubbletter/{{ d.id }}"><input type="hidden" name="action" value="olika"><button class="btn small ghost">Olika företag</button></form>
+    </div>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="muted">Inget att visa.</td></tr>{% endfor %}
+</table>
+{% endblock %}

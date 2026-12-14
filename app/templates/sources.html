@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Källor – Elevate Leads{% endblock %}
+{% block content %}
+<section class="hero"><div><h1>Källor och inställningar</h1>
+<p class="muted">Bara kostnadsfria källor som får användas på det här sättet. Inga betal-API:er är inkopplade.</p></div></section>
+{% if meddelande %}<div class="flash">{{ meddelande }}</div>{% endif %}
+<section class="panel">
+  <table class="leads">
+    <thead><tr><th>Källa</th><th>Vad den ger</th><th>Licens</th><th>Senaste körning</th><th></th></tr></thead>
+    {% for name, src in sources.items() %}{% set st = states[name] %}
+    <tr>
+      <td><strong>{{ src.info.label }}</strong><div class="small"><a href="{{ src.info.url }}" target="_blank" rel="noopener">{{ src.info.url }}</a></div></td>
+      <td class="small">{{ src.info.description }}</td>
+      <td class="small">{{ src.info.license }}</td>
+      <td class="small">{{ st.last_status or 'ej körd' }} · {{ st.last_run_at|dt }}<br>{{ st.last_message or '' }}</td>
+      <td><div class="actions">
+        <form method="post" action="/kallor/{{ name }}/vaxla"><button class="btn small {{ 'ghost' if st.enabled }}">{{ 'Stäng av' if st.enabled else 'Slå på' }}</button></form>
+        {% if not runner.running %}<form method="post" action="/kallor/{{ name }}/kor"><button class="btn small">Kör nu</button></form>{% endif %}
+      </div></td>
+    </tr>
+    {% endfor %}
+    <tr><td><strong>Företagens egna webbplatser</strong></td><td class="small">Startsida plus kontakt-, om oss- och tjänstesidor (max {{ settings.max_pages_per_site }} sidor). Ger e-post, telefon och underlag för hemsidebedömningen.</td>
+      <td class="small">Offentligt publicerat. robots.txt respekteras, {{ settings.per_host_delay }} s mellan anrop per domän.</td><td class="small">Del av analysen</td><td></td></tr>
+  </table>
+  <p class="small muted">Används inte: Google Maps-skrapning, Hitta, Eniro, Allabolag, Ratsit, Merinfo (villkoren förbjuder automatisk insamling), Facebook/Instagram, sökmotorskrapning. Google Places API kräver betalkonto och kopplas bara in efter ditt godkännande.</p>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <h2>Importera egen lista (CSV)</h2>
+    <p class="small">För branschregister eller listor du själv laddat ner där villkoren tillåter det. Kolumner som känns igen: namn, orgnr, e-post, telefon, hemsida, adress, postnummer, ort, bransch, källa_url.</p>
+    <form method="post" action="/kallor/csv" enctype="multipart/form-data" class="stack">
+      <label>Fil<input type="file" name="file" accept=".csv,.txt" required></label>
+      <label>Källans namn<input name="source_name" required placeholder="t.ex. Säker Vatten – auktoriserade företag"></label>
+      <label>Källans webbadress<input name="source_url" placeholder="https://…"></label>
+      <button class="btn primary">Importera</button>
+    </form>
+  </div>
+  <div class="panel">
+    <h2>Inställningar</h2>
+    <form method="post" action="/installningar" class="stack">
+      {% for key, label in setting_labels.items() %}
+      <label class="check"><input type="checkbox" name="{{ key }}" {{ 'checked' if setting_values[key] }}> {{ label }}</label>
+      {% endfor %}
+      <button class="btn">Spara och räkna om</button>
+    </form>
+    <h3>Från filen .env</h3>
+    <table class="kv small">
+      <tr><th>Databas</th><td>{{ settings.database_url.split('@')[-1] }}</td></tr>
+      <tr><th>Samtidiga hämtningar</th><td>{{ settings.concurrency }}</td></tr>
+      <tr><th>User-agent</th><td>{{ settings.user_agent }}</td></tr>
+      <tr><th>Google PageSpeed</th><td>{{ 'på' if settings.pagespeed_api_key else 'av (ingen nyckel)' }}</td></tr>
+      <tr><th>Kontroll av .com-domäner</th><td>{{ 'på' if settings.check_com_domains else 'av' }}</td></tr>
+    </table>
+  </div>
+</section>
+{% endblock %}

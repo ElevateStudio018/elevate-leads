@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Spärrlista – Elevate Leads{% endblock %}
+{% block content %}
+<section class="hero"><div><h1>Spärrade företag</h1>
+<p class="muted">Dessa blir aldrig leads. Matchning sker på org.nr, domän och namn (även med stavningsvarianter som ”Bygg Team”/”Byggteam”).</p></div></section>
+<section class="grid2">
+  <div class="panel">
+    <table class="compact">
+      <tr><th>Namn</th><th>Org.nr</th><th>Domän</th><th>Orsak</th><th></th></tr>
+      {% for e in entries %}
+      <tr><td>{{ e.name }}</td><td>{{ e.orgnr|orgnr }}</td><td>{{ e.domain or '' }}</td><td class="small">{{ e.reason or '' }}</td>
+        <td><form method="post" action="/sparrlista/{{ e.id }}/ta-bort" onsubmit="return confirm('Ta bort {{ e.name }} från spärrlistan?')"><button class="btn small ghost">Ta bort</button></form></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Lägg till</h2>
+    <form method="post" action="/sparrlista" class="stack">
+      <label>Företagsnamn<input name="name" required></label>
+      <label>Organisationsnummer (valfritt)<input name="orgnr"></label>
+      <label>Domän (valfritt)<input name="domain" placeholder="foretaget.se"></label>
+      <label>Orsak<input name="reason" placeholder="t.ex. befintlig kund"></label>
+      <button class="btn primary">Spärra</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }} – Elevate Leads{% endblock %}
+{% block content %}
+<p><a href="/leads">← Till leads</a></p>
+<section class="hero">
+  <div>
+    <h1>{{ c.name }}</h1>
+    <p class="muted">ID {{ c.uid }} · {{ c.industry or 'Bransch okänd' }} · {{ c.city or 'Ort okänd' }}{% if c.region %} ({{ c.region }}){% endif %}</p>
+    {% if c.qualified %}<span class="badge ok">Kvalificerat lead</span>{% else %}<span class="badge">Ej kvalificerat: {{ c.not_qualified_reason or c.exclusion_reason or 'väntar på analys' }}</span>{% endif %}
+    {% if c.priority %}<span class="prio prio-{{ c.priority|lower }}">{{ c.priority }}</span>{% endif %}
+    {% if c.cold_email_requires_consent %}<span class="badge warn">Enskild firma – kallmejl kräver samtycke</span>{% endif %}
+    {% if c.reklamspaerr %}<span class="badge warn">Reklamspärr hos SCB</span>{% endif %}
+    {% if canonical %}<span class="badge">Dubblett av <a href="/foretag/{{ canonical.uid }}">{{ canonical.name }}</a></span>{% endif %}
+  </div>
+  <div class="scorebox">
+    <div><span class="label">Lead-score</span><strong>{{ c.lead_score if c.lead_score is not none else '–' }}</strong></div>
+    <div><span class="label">Hemsida</span><strong>{{ c.website_score if c.website_score is not none else '–' }}</strong></div>
+    <div><span class="label">Relevans</span><strong>{{ c.relevance_score if c.relevance_score is not none else '–' }}</strong></div>
+  </div>
+</section>
+{% if c.motivation %}<div class="panel"><h2>Motivering</h2><p>{{ c.motivation }}</p></div>{% endif %}
+
+<section class="grid2">
+  <div class="panel">
+    <h2>Uppgifter</h2>
+    <table class="kv">
+      <tr><th>Organisationsnummer</th><td>{{ c.orgnr|orgnr or '–' }}</td></tr>
+      <tr><th>Bolagsform</th><td>{{ c.legal_form or '–' }}</td></tr>
+      <tr><th>Kallmejl</th><td>{{ c|consent }}</td></tr>
+      <tr><th>Bransch</th><td>{{ c.industry or '–' }} <span class="small muted">({{ c.industry_source or '–' }}{% if c.sni_codes %}, SNI {{ c.sni_codes }}{% endif %})</span></td></tr>
+      <tr><th>Adress</th><td>{{ [c.address, ((c.postal_code or '') ~ ' ' ~ (c.city or ''))|trim]|select|join(', ') or '–' }}</td></tr>
+      <tr><th>Telefon</th><td>{{ c.phone|phone or '–' }}</td></tr>
+      <tr><th>E-post</th><td>{{ c.email or '–' }}</td></tr>
+      <tr><th>Hemsida</th><td>{% if c.website %}<a href="{{ c.website }}" target="_blank" rel="noopener">{{ c.website }}</a>{% else %}–{% endif %}
+        <div class="small muted">{{ c.website_status|wsl }}{% if c.website_confidence %} · säkerhet {{ (c.website_confidence * 100)|round|int }} %{% endif %}{% if c.website_evidence %} · {{ c.website_evidence }}{% endif %}</div></td></tr>
+      {% if c.social_url %}<tr><th>Sociala medier</th><td><a href="{{ c.social_url }}" target="_blank" rel="noopener">{{ c.social_url }}</a></td></tr>{% endif %}
+      <tr><th>Företagsstatus</th><td>{{ c.activity_status }}<div class="small muted">{{ c.status_detail or '' }}<br>Källa: {{ c.status_source or '–' }} · kontrollerad {{ c.status_checked_at|dt }}</div></td></tr>
+      <tr><th>Insamlad</th><td>{{ c.created_at|dt }} (först via {{ c.first_source }})</td></tr>
+      <tr><th>Arbetssteg</th><td>{{ c.stage }}{% if c.last_error %} <span class="small muted">· senaste fel: {{ c.last_error }}</span>{% endif %}</td></tr>
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Hemsidebedömning</h2>
+    {% if c.website_category %}<p><strong>{{ c.website_category }}</strong></p>{% endif %}
+    {% if c.issues %}<ul class="issues">{% for i in c.issues %}<li>{{ i }}</li>{% endfor %}</ul>{% else %}<p class="muted">Inga brister registrerade.</p>{% endif %}
+    {% if check and check.signals and check.signals.get('positivt') %}
+      <p class="small"><strong>Bra:</strong> {{ check.signals.get('positivt')|join(', ') }}</p>{% endif %}
+    {% if check %}<p class="small muted">Kontrollerad {{ check.checked_at|dt }} · sidor: {{ (check.pages or [])|length }}{% if check.signals and check.signals.get('copyright_ar') %} · copyright {{ check.signals.get('copyright_ar') }}{% endif %}{% if check.signals and check.signals.get('plattform') %} · {{ check.signals.get('plattform')|join(', ') }}{% endif %}</p>{% endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>E-postadresser och källor</h2>
+  <table class="compact">
+    <tr><th>Adress</th><th>Typ</th><th>Källa</th><th>Hittad</th><th>MX</th><th>Status</th></tr>
+    {% for e in emails %}
+    <tr class="{{ 'struck' if e.rejected }}">
+      <td>{{ e.email }}{% if e.email == c.email %} <span class="badge ok">vald</span>{% endif %}</td>
+      <td>{{ e.kind or '–' }}{% if e.own_domain %}, egen domän{% elif e.freemail %}, gratismejl{% endif %}</td>
+      <td>{% if e.source_url %}<a href="{{ e.source_url }}" target="_blank" rel="noopener">{{ e.source_type }}</a>{% else %}{{ e.source_type }}{% endif %}
+        <div class="small muted">{{ e.method or '' }}{% if e.snippet %} · ”{{ e.snippet[:120] }}”{% endif %}</div></td>
+      <td>{{ e.found_at|dt }}</td>
+      <td>{{ 'ok' if e.mx_ok else ('saknas' if e.mx_ok is false else 'ej kontrollerad') }}</td>
+      <td>{{ e.reject_reason if e.rejected else 'godkänd' }}</td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">Ingen e-postadress hittad.</td></tr>{% endfor %}
+  </table>
+  <h3>Datakällor för företaget</h3>
+  <table class="compact">
+    <tr><th>Källa</th><th>Referens</th><th>Insamlad</th></tr>
+    {% for s in c.sources %}<tr><td>{{ s.source }}</td><td>{% if s.source_ref and s.source_ref.startswith('http') %}<a href="{{ s.source_ref }}" target="_blank" rel="noopener">{{ s.source_ref }}</a>{% else %}{{ s.source_ref or '' }}{% endif %}</td><td>{{ s.collected_at|dt }}</td></tr>{% endfor %}
+  </table>
+</section>
+
+{% if dups %}
+<section class="panel">
+  <h2>Möjliga dubbletter</h2>
+  <table class="compact">
+    {% for d in dups %}{% set o = dup_companies[d.id] %}
+    <tr><td><a href="/foretag/{{ o.uid }}">{{ o.name }}</a> ({{ o.city or '–' }})</td><td>{{ d.reason }}</td><td>{{ d.similarity }} %</td><td>{{ d.status }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="small"><a href="/dubbletter">Granska i dubblettkön →</a></p>
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>Granskning</h2>
+  <div class="actions">
+    <form method="post" action="/foretag/{{ c.uid }}/atgard"><input type="hidden" name="action" value="{{ 'ej_granskad' if c.reviewed else 'granskad' }}">
+      <button class="btn">{{ 'Markera som ej granskad' if c.reviewed else 'Markera som granskad' }}</button></form>
+    {% if c.manual_override %}
+      <form method="post" action="/foretag/{{ c.uid }}/atgard"><input type="hidden" name="action" value="aterstall"><button class="btn">Återställ automatisk bedömning</button></form>
+    {% else %}
+      <form method="post" action="/foretag/{{ c.uid }}/atgard"><input type="hidden" name="action" value="inkludera"><button class="btn">Inkludera manuellt</button></form>
+      <form method="post" action="/foretag/{{ c.uid }}/atgard"><input type="hidden" name="action" value="exkludera"><button class="btn">Exkludera manuellt</button></form>
+    {% endif %}
+    <form method="post" action="/foretag/{{ c.uid }}/atgard"><input type="hidden" name="action" value="analysera_igen"><button class="btn">Analysera hemsidan igen</button></form>
+    <form method="post" action="/foretag/{{ c.uid }}/atgard" onsubmit="return confirm('Spärra {{ c.name }} permanent?')"><input type="hidden" name="action" value="spärra"><button class="btn danger">Lägg till i spärrlistan</button></form>
+  </div>
+  <form method="post" action="/foretag/{{ c.uid }}/atgard" class="note">
+    <input type="hidden" name="action" value="anteckning">
+    <textarea name="note" rows="3" placeholder="Anteckning (följer med i CSV-exporten)">{{ c.review_note or '' }}</textarea>
+    <button class="btn">Spara anteckning</button>
+  </form>
+</section>
+{% endblock %}
